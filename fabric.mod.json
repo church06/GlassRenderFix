@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "double_sided_glass",
+  "version": "1.0.0",
+  "name": "Double Sided Glass",
+  "description": "Toggle reverse faces for clear, stained and tinted glass blocks. Client only. Includes an optional connected rear surface for vanilla textures.",
+  "authors": [
+    "Rino"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.rino.doublesidedglass.DoubleSidedGlass"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": ">=0.170.0",
+    "minecraft": "26.3",
+    "java": ">=25"
+  }
+}
