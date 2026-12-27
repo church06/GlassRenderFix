@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 import java.util.Optional;
 

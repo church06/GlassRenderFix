@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class DoubleSidedGlass implements ClientModInitializer {
-    private static final String ID = "double_sided_glass";
+public final class GlassRenderFix implements ClientModInitializer {
+    private static final String ID = "glass_render_fix";
     private static final Logger LOGGER = LoggerFactory.getLogger(ID);
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve(ID + ".properties");
     // A section worker must see a complete snapshot, including while switching styles.
@@ -37,7 +37,7 @@ public final class DoubleSidedGlass implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         try {
-            settings = GlassSettings.read(CONFIG);
+            settings = GlassSettings.load(CONFIG);
         } catch (IOException | IllegalArgumentException e) {
             LOGGER.warn("Unable to read {}, using defaults", CONFIG, e);
         }

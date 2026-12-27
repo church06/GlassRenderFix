@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 final class GlassSprites implements SpriteSource {
     static final MapCodec<GlassSprites> CODEC = MapCodec.unit(new GlassSprites());
     static final List<Identifier> BLOCKS = blocks();
-    private static final Logger LOG = LoggerFactory.getLogger("double_sided_glass");
+    private static final Logger LOG = LoggerFactory.getLogger("glass_render_fix");
 
     private static List<Identifier> blocks() {
         var blocks = new ArrayList<Identifier>();
@@ -35,7 +35,7 @@ final class GlassSprites implements SpriteSource {
     }
 
     static Identifier variant(Identifier id, int mask) {
-        return Identifier.fromNamespaceAndPath("double_sided_glass", "block/" + id.getPath() + "/" + mask);
+        return Identifier.fromNamespaceAndPath("glass_render_fix", "block/" + id.getPath() + "/" + mask);
     }
 
     static boolean supports(ResourceManager manager, Identifier id) {

@@ -1,23 +1,29 @@
-# 双面玻璃 · Double Sided Glass 1.0.1
+# 玻璃渲染修复 · Glass Render Fix 1.0.2
 
-![双面玻璃图标](src/main/resources/assets/double_sided_glass/icon.png)
+![玻璃渲染修复图标](src/main/resources/assets/glass_render_fix/icon.png)
 
 从屋里往外看，远侧窗框也看得见。用 `\` 开关效果，用 `[` 切换远侧的线条样式。支持普通玻璃、16 色染色玻璃和遮光玻璃，共 18 种原版整块玻璃。玻璃板、模组玻璃、物品栏图标、方块属性和服务器存档保持原样。
 
 ## 安装
 
-Minecraft Java 26.3，Java 25，Fabric Loader ≥ 0.19.3，Fabric API ≥ 0.170.0。把 `double-sided-glass-1.0.1.jar` 放入客户端对应实例的 `mods` 目录。升级时移走旧版 jar，原有设置会保留。服务器不用安装。无需 Lazy Acres、Fusion、Sodium 或 Iris。可与 Lazy Acres 1.3.5 及之后的双面玻璃共用，两者各管自己的方块。
+Minecraft Java 26.3，Java 25，Fabric Loader ≥ 0.19.3，Fabric API ≥ 0.170.0。把 `glass-render-fix-1.0.2.jar` 放入客户端对应实例的 `mods` 目录。服务器不用安装。无需 Lazy Acres、Fusion、Sodium 或 Iris。可与 Lazy Acres 1.3.5 及后续版本共用，两者各管自己的方块。
+
+### 从 1.0.0 或 1.0.1 升级
+
+- 退出游戏，移走旧的 `double-sided-glass-*.jar`，再放入新版。模组 ID 已变更，请只保留一份。
+- 启动时优先读取 `config/glass_render_fix.properties`。如果它尚不存在，模组会读取 `config/double_sided_glass.properties` 的开关和样式，生成新配置，旧文件保留不动。两份文件同时存在时只读新配置。
+- 写入新配置失败时，本次继续用读到的设置，下次启动再试。按键标识也随改名更新，若在游戏中改过绑定，请在新分类下确认键位。
 
 ## 操作
 
 | 默认键 | 功能 |
 | --- | --- |
-| `\` 反斜杠 | 开关双面玻璃。动作栏显示开关状态和所选样式 |
+| `\` 反斜杠 | 开关玻璃渲染修复。动作栏显示开关状态和所选样式 |
 | `[` 左方括号 | 在自动、逐格、远侧自连接之间循环。关闭时也能选择下次开启的样式 |
 
-可在“选项 → 控制 → 按键绑定 → 双面玻璃”改键。实际显示模式改变时会请求区块重建，类似 26.3 的 F3+A，可能短暂卡顿。无需 F3+T。进入世界或切换光影时，自动模式可能多重建一次。
+可在“选项 → 控制 → 按键绑定 → 玻璃渲染修复”改键。实际显示模式改变时会请求区块重建，类似 26.3 的 F3+A，可能短暂卡顿。无需 F3+T。进入世界或切换光影时，自动模式可能多重建一次。
 
-首次切换后会把开关和样式写入实例下的 `config/double_sided_glass.properties`。重启保留，支持带或不带 BOM 的 UTF-8 文件。默认值如下。
+全新安装时，首次切换后会把开关和样式写入实例下的 `config/glass_render_fix.properties`。重启保留，支持带或不带 BOM 的 UTF-8 文件。默认值如下。
 
 ```properties
 enabled=true
@@ -54,10 +60,14 @@ style=auto
 
 ```powershell
 py -3 -B build.py --instance '<游戏目录>\versions\26.3-Fabric' --jdk "$env:JAVA_HOME\bin"
-py -3 -B check.py build\double-sided-glass-1.0.1.jar
+py -3 -B check.py build\glass-render-fix-1.0.2.jar
 ```
 
-构建时校验邻接、补角、阴影采样、配置读写、临时故障恢复和版本不兼容时的回退。实机复测可参考 [MC 百科材料中的截图清单](docs/mcmod.md#截图清单)。
+构建时校验邻接、补角、阴影采样、配置迁移与读写、临时故障恢复和版本不兼容时的回退。实机复测可参考 [MC 百科材料中的截图清单](docs/mcmod.md#截图清单)。
+
+## 1.0.2 更新
+
+模组更名为玻璃渲染修复（Glass Render Fix），ID 改为 `glass_render_fix`。新增旧配置导入。玻璃绘制规则、快捷键默认值与 1.0.1 相同。
 
 ## 1.0.1 更新
 
@@ -65,4 +75,4 @@ py -3 -B check.py build\double-sided-glass-1.0.1.jar
 - 兼容带 UTF-8 BOM 的配置。贴图加载警告统一用 SLF4J 输出到游戏日志。
 - 新增原创图标，补充光影和材质包说明。沿用 1.0.0 的绘制规则与默认按键。
 
-代码和自制资源采用 [MIT 许可证](LICENSE)。游戏和第三方模组、光影包归各自权利人所有。
+代码和自制资源采用 [MIT 许可证](LICENSE)。图标的来源和尺寸见[图标说明](docs/icon-source.md)。游戏和第三方模组、光影包归各自权利人所有。

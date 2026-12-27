@@ -59,7 +59,7 @@ def main():
     BUILD.mkdir(exist_ok=True)
     manifest = ROOT / "fabric.mod.json"
     version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
-    jar = BUILD / f"double-sided-glass-{version}.jar"
+    jar = BUILD / f"glass-render-fix-{version}.jar"
     with tempfile.TemporaryDirectory(dir=BUILD) as work:
         tmp = Path(work)
         cp = list(dependencies(profile, libraries, api, tmp))
@@ -75,7 +75,7 @@ def main():
             path = os.pathsep.join(map(str, [classes, *cp]))
             run(tools / "javac", [*options, path, "-d", tests, *tests_src], tmp)
             run(tools / "java", ["-ea", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(tests), path]),
-                                 "dev.rino.doublesidedglass.Checks"], tmp)
+                                 "dev.rino.glassrenderfix.Checks"], tmp)
         files = {"fabric.mod.json": manifest, "LICENSE": ROOT / "LICENSE"}
         for folder in (classes, ROOT / "src/main/resources"):
             for p in folder.rglob("*"):

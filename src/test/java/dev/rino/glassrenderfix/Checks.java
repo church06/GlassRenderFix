@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,9 +10,10 @@ public final class Checks {
     public static void main(String[] args) throws Exception {
         testMasks();
         testPreferences();
+        testMigration();
         testDetection();
         ProbeChecks.run();
-        System.out.println("PASS: 256 neighbor masks, shadow samples, preferences, UTF-8 BOM, styles and Iris recovery");
+        System.out.println("PASS: 256 neighbor masks, shadow samples, preferences, UTF-8 BOM, legacy migration, styles and Iris recovery");
     }
 
     private static void testMasks() {
@@ -54,28 +55,58 @@ public final class Checks {
     }
 
     private static void testPreferences() throws Exception {
-        Path file = Path.of("test-config", "double_sided_glass.properties");
-        GlassSettings defaults = GlassSettings.read(file);
+        Path file = Path.of("test-config", "glass_render_fix.properties");
+        GlassSettings defaults = GlassSettings.load(file);
+        assert Files.notExists(file);
         assert defaults.enabled() && defaults.style() == GlassSettings.Style.AUTO;
         GlassSettings changed = defaults.switchStyle().switchStyle().toggle();
         assert !changed.enabled() && changed.style() == GlassSettings.Style.CONNECTED;
         changed.write(file);
-        GlassSettings restored = GlassSettings.read(file);
+        GlassSettings restored = GlassSettings.load(file);
         assert changed.equals(restored);
         assert RenderMode.select(restored, RenderMode.CONNECTED, false) == RenderMode.OFF;
         assert RenderMode.select(restored.toggle(), RenderMode.GRID, false) == RenderMode.CONNECTED_WITH_CORNERS;
         assert RenderMode.select(restored.toggle(), RenderMode.CONNECTED, true) == RenderMode.GRID;
         assert restored.toggle().switchStyle().equals(defaults);
         Files.writeString(file, "\uFEFFenabled=false\r\nstyle=connected\r\n");
-        assert GlassSettings.read(file).equals(changed);
+        assert GlassSettings.load(file).equals(changed);
         Files.writeString(file, "\uFEFFstyle=connected\nenabled=false");
-        assert GlassSettings.read(file).equals(changed);
+        assert GlassSettings.load(file).equals(changed);
         Files.writeString(file, "");
-        assert GlassSettings.read(file).equals(defaults);
+        assert GlassSettings.load(file).equals(defaults);
         Files.writeString(file, "\uFEFF");
-        assert GlassSettings.read(file).equals(defaults);
+        assert GlassSettings.load(file).equals(defaults);
         Files.writeString(file, "enabled=xxx\nstyle=unknown\n");
-        assert GlassSettings.read(file).equals(defaults);
+        assert GlassSettings.load(file).equals(defaults);
+    }
+
+    private static void testMigration() throws Exception {
+        for (var style : GlassSettings.Style.values()) {
+            for (boolean enabled : new boolean[]{true, false}) {
+                Path dir = Files.createDirectories(Path.of("upgrade", style + "-" + enabled));
+                Path old = dir.resolve("double_sided_glass.properties");
+                Path current = dir.resolve("glass_render_fix.properties");
+                String original = "\uFEFFenabled=" + enabled + "\r\nstyle=" + style + "\r\n";
+                Files.writeString(old, original);
+                var expected = new GlassSettings(enabled, style);
+                assert GlassSettings.load(current).equals(expected);
+                assert Files.isRegularFile(current);
+                assert GlassSettings.load(current).equals(expected);
+                var changed = expected.toggle().switchStyle();
+                changed.write(current);
+                assert GlassSettings.load(current).equals(changed);
+                assert Files.readString(old).equals(original);
+            }
+        }
+        Path dir = Files.createDirectories(Path.of("upgrade", "bad"));
+        Path old = dir.resolve("double_sided_glass.properties");
+        Path current = dir.resolve("glass_render_fix.properties");
+        Files.writeString(old, "style=\\uZZZZ");
+        assert GlassSettings.load(current).equals(GlassSettings.DEFAULT);
+        assert Files.notExists(current);
+        Files.writeString(old, "enabled=false\nstyle=grid\n");
+        assert GlassSettings.load(current).equals(new GlassSettings(false, GlassSettings.Style.GRID));
+        assert Files.isRegularFile(current);
     }
 
     private static void testDetection() {

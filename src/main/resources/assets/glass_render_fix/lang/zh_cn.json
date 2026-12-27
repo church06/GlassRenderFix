@@ -1,0 +1,12 @@
+{
+  "key.category.glass_render_fix.controls": "玻璃渲染修复",
+  "key.glass_render_fix.toggle": "开关玻璃渲染修复",
+  "key.glass_render_fix.style": "切换玻璃渲染修复样式",
+  "message.glass_render_fix.on": "玻璃渲染修复：开",
+  "message.glass_render_fix.off": "玻璃渲染修复：关",
+  "message.glass_render_fix.grid": " · 逐格",
+  "message.glass_render_fix.connected": " · 远侧自连接",
+  "message.glass_render_fix.unsaved": "（本次设置未保存）",
+  "message.glass_render_fix.auto": " · 自动",
+  "message.glass_render_fix.continuity": "（Continuity 已接管连接，使用逐格）"
+}

@@ -1,0 +1,12 @@
+{
+  "key.category.glass_render_fix.controls": "Glass Render Fix",
+  "key.glass_render_fix.toggle": "Toggle Glass Render Fix",
+  "key.glass_render_fix.style": "Cycle Glass Render Fix style",
+  "message.glass_render_fix.on": "Glass Render Fix: On",
+  "message.glass_render_fix.off": "Glass Render Fix: Off",
+  "message.glass_render_fix.grid": " · Grid",
+  "message.glass_render_fix.connected": " · Connected rear faces",
+  "message.glass_render_fix.unsaved": " (not saved)",
+  "message.glass_render_fix.auto": " · Auto",
+  "message.glass_render_fix.continuity": " (Continuity detected, using grid)"
+}

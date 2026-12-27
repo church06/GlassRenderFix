@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,7 +97,7 @@ final class GlassModel implements BlockStateModel, FabricBlockStateModel {
     @Override
     public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos,
                           BlockState state, RandomSource random, Predicate<Direction> culled) {
-        RenderMode mode = DoubleSidedGlass.mode;
+        RenderMode mode = GlassRenderFix.mode;
         boolean connect = supportsConnections && mode.connected();
         var cursor = connect ? new BlockPos.MutableBlockPos() : null;
         for (Face face : faces) {

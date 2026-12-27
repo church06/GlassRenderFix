@@ -1,5 +1,5 @@
 {
   "sources": [
-    { "type": "double_sided_glass:connected" }
+    { "type": "glass_render_fix:connected" }
   ]
 }

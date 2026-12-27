@@ -19,12 +19,16 @@ def main():
         check(jar.testzip() is None, "Bad ZIP")
         files = set(jar.namelist())
         mod = json.loads(jar.read("fabric.mod.json"))
-        check(mod["id"] == "double_sided_glass", "Wrong id")
+        check(mod["id"] == "glass_render_fix" and mod["name"] == "Glass Render Fix", "Wrong identity")
+        check(args.jar.name == f"glass-render-fix-{mod['version']}.jar", "Wrong release filename")
         check(mod["environment"] == "client" and set(mod["entrypoints"]) == {"client"}, "Client only")
+        check(mod["entrypoints"]["client"] == ["dev.rino.glassrenderfix.GlassRenderFix"], "Wrong entry point")
+        check(all(f.startswith("dev/rino/glassrenderfix/") for f in files if f.endswith(".class")), "Wrong package")
+        check(not any(f.startswith("assets/double_sided_glass/") for f in files), "Old assets still packaged")
         check(set(mod["depends"]) == {"java", "fabricloader", "fabric-api", "minecraft"}, "Unexpected dependency")
         entry = mod["entrypoints"]["client"][0].replace(".", "/") + ".class"
         check(entry in files and mod["license"] == "MIT" and "LICENSE" in files, "Missing entry or license")
-        icon = "assets/double_sided_glass/icon.png"
+        icon = "assets/glass_render_fix/icon.png"
         check(mod.get("icon") == icon and icon in files, "Missing mod icon")
         png = jar.read(icon)
         check(png.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
@@ -33,15 +37,20 @@ def main():
                       for p in files), "Unexpected data or dependencies")
         atlas = "assets/minecraft/atlases/blocks.json"
         check({f for f in files if f.startswith("assets/minecraft/")} == {atlas}, "Overriding vanilla resources")
-        check(json.loads(jar.read(atlas)) == {"sources": [{"type": "double_sided_glass:connected"}]},
+        check(json.loads(jar.read(atlas)) == {"sources": [{"type": "glass_render_fix:connected"}]},
               "Wrong atlas extension")
-        languages = [json.loads(jar.read(f"assets/double_sided_glass/lang/{locale}.json"))
+        languages = [json.loads(jar.read(f"assets/glass_render_fix/lang/{locale}.json"))
                      for locale in ("zh_cn", "en_us")]
         check(languages[0].keys() == languages[1].keys(), "Mismatched translation keys")
+        for labels, title in zip(languages, ("玻璃渲染修复", "Glass Render Fix")):
+            check(labels["key.category.glass_render_fix.controls"] == title, "Wrong key category")
+            check(all(title in labels[f"key.glass_render_fix.{code}"] for code in ("toggle", "style")),
+                  "Wrong key labels")
+            check(all("glass_render_fix" in key for key in labels), "Wrong language namespace")
         for code in ("toggle", "style"):
-            check(f"key.double_sided_glass.{code}" in languages[0], "Missing key label")
+            check(f"key.glass_render_fix.{code}" in languages[0], "Missing key label")
         for msg in ("on", "off", "auto", "grid", "connected", "unsaved", "continuity"):
-            check(f"message.double_sided_glass.{msg}" in languages[0], f"Missing label: {msg}")
+            check(f"message.glass_render_fix.{msg}" in languages[0], f"Missing label: {msg}")
         print("PASS: client metadata, entry point, icon, license, block atlas source, languages and dependency boundary")
 
 

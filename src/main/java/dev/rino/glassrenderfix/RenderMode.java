@@ -1,4 +1,4 @@
-package dev.rino.doublesidedglass;
+package dev.rino.glassrenderfix;
 
 /** Immutable per-call snapshot for asynchronous terrain workers. */
 enum RenderMode {
