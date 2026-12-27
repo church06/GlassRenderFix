@@ -64,3 +64,7 @@
 ![同一视角下的单块普通玻璃。左侧为原版，右侧开启 Glass Render Fix 后能看到远侧竖框和底边。](images/glass-comparison-cover.png)
 
 条目配图和封面共用[这张 1440 × 900 的 PNG](images/glass-comparison-cover.png)（16:10），无需裁切。两侧使用相同的机位、光照和 Minecraft 26.3 普通玻璃贴图，分别按原版和修复后的真实模型顶点离线渲染。
+
+![游戏内同一机位的对比，开着 Complementary 光影。左侧为原版，右侧开启 Glass Render Fix。](images/glass-ingame-comparison.png)
+
+[游戏内对比图](images/glass-ingame-comparison.png)（1920 × 940）用同一机位的两张实机截图拼成，开着 Complementary 光影，可作为条目的第二张配图。
