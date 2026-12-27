@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "glass_render_fix",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "Glass Render Fix",
   "description": "Toggle reverse faces for clear, stained and tinted glass blocks. Client only. Includes an optional connected rear surface for vanilla textures.",
   "authors": [

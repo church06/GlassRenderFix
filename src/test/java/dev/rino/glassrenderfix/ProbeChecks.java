@@ -11,25 +11,39 @@ final class ProbeChecks {
             default -> throw new AssertionError(name);
         });
         var dimension = new Object();
-        assert probe.inspect(null) == RenderMode.GRID;
+        expectFallback(new ShaderProbe(null), dimension); // Iris not installed
+        expectFallback(probe, null);
         assert Fixture.attempts == 0;
         // getInstance throws once, then returns null. Neither attempt may publish partial bindings.
-        assert probe.inspect(dimension) == RenderMode.GRID;
-        assert probe.inspect(dimension) == RenderMode.GRID;
+        expectFallback(probe, dimension);
+        expectFallback(probe, dimension);
         assert probe.inspect(dimension) == RenderMode.CONNECTED;
         assert Fixture.attempts == 3;
         Fixture.world = null;
-        assert probe.inspect(dimension) == RenderMode.GRID;
+        expectFallback(probe, dimension);
         Fixture.world = "overworld";
         assert probe.inspect(dimension) == RenderMode.CONNECTED;
         assert Fixture.reads == 1;
 
         Fixture.reloading = true;
         var next = new Object();
-        assert probe.inspect(next) == RenderMode.GRID;
+        expectFallback(probe, next);
         Fixture.reloading = false;
         assert probe.inspect(next) == RenderMode.CONNECTED;
         assert Fixture.reads == 3;
+
+        // The initial selection must survive repeated checks with no active connection.
+        var other = new Object();
+        Fixture.pack = Optional.empty();
+        expectFallback(probe, other);
+        Fixture.pack = Optional.of(Fixture.Water);
+        Fixture.inUse = false;
+        expectFallback(probe, other);
+        assert Fixture.reads == 3;
+        Fixture.inUse = true;
+        Fixture.source = "void main() {}";
+        for (int i = 0; i < 20; i++) expectFallback(probe, other);
+        assert Fixture.reads == 4; // Cached result for this pack and dimension.
 
         // Only real class or method lookup failures disable future attempts.
         int[] calls = {0};
@@ -37,24 +51,33 @@ final class ProbeChecks {
             calls[0]++;
             throw new ClassNotFoundException(name);
         });
-        assert missingClass.inspect(dimension) == RenderMode.GRID;
-        assert missingClass.inspect(dimension) == RenderMode.GRID;
+        expectFallback(missingClass, dimension);
+        expectFallback(missingClass, dimension);
         assert calls[0] == 1;
         var missingMethod = new ShaderProbe(name -> {
             calls[0]++;
             return Object.class;
         });
-        assert missingMethod.inspect(dimension) == RenderMode.GRID;
+        expectFallback(missingMethod, dimension);
         int afterFirst = calls[0];
         assert afterFirst > 1;
-        assert missingMethod.inspect(dimension) == RenderMode.GRID;
+        expectFallback(missingMethod, dimension);
         assert calls[0] == afterFirst;
+    }
+
+    private static void expectFallback(ShaderProbe probe, Object dimension) {
+        var detected = probe.inspect(dimension);
+        assert detected == RenderMode.GRID;
+        assert RenderMode.select(GlassSettings.DEFAULT, detected, false) == RenderMode.CONNECTED_WITH_CORNERS;
     }
 
     public static final class Fixture {
         public static final Fixture Water = new Fixture();
         static int attempts, reads;
         static boolean reloading;
+        static Optional<Fixture> pack = Optional.of(Water);
+        static boolean inUse = true;
+        static String source = "DoConnectedGlass(colorP, color)";
         static String world = "overworld";
 
         public static Fixture getInstance() {
@@ -65,15 +88,15 @@ final class ProbeChecks {
             };
         }
 
-        public static Optional<Fixture> getCurrentPack() { return Optional.of(Water); }
+        public static Optional<Fixture> getCurrentPack() { return pack; }
         public static String getCurrentDimension() { return world; }
-        public boolean isShaderPackInUse() { return true; }
+        public boolean isShaderPackInUse() { return inUse; }
         public Fixture getProgramSet(String id) { return this; }
         public Optional<Fixture> get(Fixture id) { return Optional.of(id); }
         public Optional<String> getFragmentSource() {
             reads++;
             if (reloading) throw new IllegalStateException("Shader pack reloading");
-            return Optional.of("DoConnectedGlass(colorP, color)");
+            return Optional.of(source);
         }
     }
 }

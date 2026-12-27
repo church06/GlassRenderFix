@@ -13,7 +13,7 @@ public final class Checks {
         testMigration();
         testDetection();
         ProbeChecks.run();
-        System.out.println("PASS: 256 neighbor masks, shadow samples, preferences, UTF-8 BOM, legacy migration, styles and Iris recovery");
+        System.out.println("PASS: 256 neighbor masks, shadow samples, preferences, UTF-8 BOM, legacy migration, auto fallback, manual styles, Continuity and Iris recovery");
     }
 
     private static void testMasks() {
@@ -114,10 +114,21 @@ public final class Checks {
         assert ShaderProbe.classify("DoConnectedGlass ( colorP, color )") == RenderMode.CONNECTED;
         var special = "DoConnectedGlass(colorP, color); someValue = glassCornerOffsets[ i ];";
         assert ShaderProbe.classify(special) == RenderMode.CONNECTED_WITH_CORNERS;
+        var auto = GlassSettings.DEFAULT;
+        var grid = auto.switchStyle();
+        var connected = grid.switchStyle();
+        assert RenderMode.select(auto, RenderMode.OFF, false) == RenderMode.OFF;
+        assert RenderMode.select(auto, RenderMode.GRID, false) == RenderMode.CONNECTED_WITH_CORNERS;
+        assert RenderMode.select(auto, RenderMode.CONNECTED, false) == RenderMode.CONNECTED;
+        assert RenderMode.select(auto, RenderMode.CONNECTED_WITH_CORNERS, false) == RenderMode.CONNECTED_WITH_CORNERS;
         for (RenderMode detected : RenderMode.values()) {
-            assert RenderMode.select(GlassSettings.DEFAULT, detected, false) == detected;
-            assert RenderMode.select(GlassSettings.DEFAULT.switchStyle(), detected, false) == RenderMode.GRID;
-            assert RenderMode.select(GlassSettings.DEFAULT, detected, true) == RenderMode.GRID;
+            assert RenderMode.select(grid, detected, false) == RenderMode.GRID;
+            assert RenderMode.select(connected, detected, false) == RenderMode.CONNECTED_WITH_CORNERS;
+            for (var settings : new GlassSettings[]{auto, grid, connected}) {
+                assert RenderMode.select(settings, detected, true) == RenderMode.GRID;
+                assert RenderMode.select(settings.toggle(), detected, false) == RenderMode.OFF;
+                assert RenderMode.select(settings.toggle(), detected, true) == RenderMode.OFF;
+            }
         }
     }
 }

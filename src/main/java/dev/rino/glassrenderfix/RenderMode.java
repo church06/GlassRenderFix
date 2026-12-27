@@ -11,7 +11,8 @@ enum RenderMode {
         if (!settings.enabled()) return OFF;
         if (continuity) return GRID;
         return switch (settings.style()) {
-            case AUTO -> detected;
+            // Startup and failed probes both report GRID when no shader connection is known.
+            case AUTO -> detected == GRID ? CONNECTED_WITH_CORNERS : detected;
             case GRID -> GRID;
             case CONNECTED -> CONNECTED_WITH_CORNERS;
         };

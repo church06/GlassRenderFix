@@ -81,7 +81,7 @@ final class ShaderProbe {
             return result;
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             classes = null;
-            LoggerFactory.getLogger("glass_render_fix").warn("Missing Iris API. Select a style manually.", e);
+            LoggerFactory.getLogger("glass_render_fix").warn("Missing Iris API. Shader detection disabled for this session.", e);
             return RenderMode.GRID;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             // A failed invocation can be transient. Reacquire the API and retry on the next probe.
@@ -90,7 +90,7 @@ final class ShaderProbe {
             long now = System.nanoTime();
             if (nextWarning == 0 || now - nextWarning >= 0) {
                 nextWarning = now + TimeUnit.MINUTES.toNanos(1);
-                LoggerFactory.getLogger("glass_render_fix").warn("Cannot inspect Iris right now. Retrying in grid mode.", e);
+                LoggerFactory.getLogger("glass_render_fix").warn("Cannot inspect Iris right now. Retrying on the next check.", e);
             }
             return RenderMode.GRID;
         }
