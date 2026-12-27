@@ -1,7 +1,6 @@
 package dev.rino.doublesidedglass;
 
 import java.io.IOException;
-import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +29,10 @@ record GlassSettings(boolean enabled, Style style) {
     static GlassSettings read(Path path) throws IOException {
         if (Files.notExists(path)) return DEFAULT;
         Properties p = new Properties();
-        try (Reader in = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+        try (var in = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            // Properties treats a leading UTF-8 BOM as part of the first key.
+            in.mark(1);
+            if (in.read() != '\uFEFF') in.reset();
             p.load(in);
         }
         return new GlassSettings(!"false".equalsIgnoreCase(p.getProperty("enabled", "true").trim()),

@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "double_sided_glass",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Double Sided Glass",
   "description": "Toggle reverse faces for clear, stained and tinted glass blocks. Client only. Includes an optional connected rear surface for vanilla textures.",
   "authors": [
     "Rino"
   ],
   "license": "MIT",
+  "icon": "assets/double_sided_glass/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

@@ -3,6 +3,7 @@ package dev.rino.doublesidedglass;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -16,12 +17,38 @@ import org.slf4j.LoggerFactory;
 final class ShaderProbe {
     private static final Pattern CONNECT = Pattern.compile("\\bDoConnectedGlass\\s*\\(\\s*colorP\\s*,");
     private static final Pattern CORNERS = Pattern.compile("\\bglassCornerOffsets\\s*\\[\\s*i\\s*]");
-    private boolean available = FabricLoader.getInstance().isModLoaded("iris");
+    private ClassLookup classes;
+    private IrisAccess iris;
+    private long nextWarning;
     private WeakReference<Object> lastPack = new WeakReference<>(null);
     private Object lastDimension;
     private RenderMode result = RenderMode.GRID;
-    private Method getPack, getDimension, inUse;
-    private Object api;
+
+    @FunctionalInterface
+    interface ClassLookup {
+        Class<?> find(String name) throws ClassNotFoundException;
+    }
+
+    ShaderProbe() {
+        this(FabricLoader.getInstance().isModLoaded("iris") ? Class::forName : null);
+    }
+
+    ShaderProbe(ClassLookup classes) {
+        this.classes = classes;
+    }
+
+    // Publish the bindings together. Iris may not have an API instance yet during a reload.
+    private record IrisAccess(Method getPack, Method getDimension, Method inUse, Object api) {
+        static IrisAccess resolve(ClassLookup classes) throws ReflectiveOperationException {
+            Class<?> iris = classes.find("net.irisshaders.iris.Iris");
+            Class<?> api = classes.find("net.irisshaders.iris.api.v0.IrisApi");
+            Method pack = iris.getMethod("getCurrentPack");
+            Method dimension = iris.getMethod("getCurrentDimension");
+            Method inUse = api.getMethod("isShaderPackInUse");
+            Object instance = api.getMethod("getInstance").invoke(null);
+            return instance == null ? null : new IrisAccess(pack, dimension, inUse, instance);
+        }
+    }
 
     static RenderMode classify(String fragment) {
         if (!CONNECT.matcher(fragment).find()) return RenderMode.GRID;
@@ -29,22 +56,17 @@ final class ShaderProbe {
     }
 
     RenderMode inspect(Object dimension) {
-        if (!available) return RenderMode.GRID;
+        if (classes == null || dimension == null) return RenderMode.GRID;
         try {
-            if (getPack == null) {
-                Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
-                getPack = iris.getMethod("getCurrentPack");
-                getDimension = iris.getMethod("getCurrentDimension");
-                Class<?> publicApi = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                api = publicApi.getMethod("getInstance").invoke(null);
-                inUse = publicApi.getMethod("isShaderPackInUse");
-            }
-            Object pack = ((Optional<?>) getPack.invoke(null)).orElse(null);
-            if (pack == null || !(boolean) inUse.invoke(api)) return RenderMode.GRID;
+            if (iris == null) iris = IrisAccess.resolve(classes);
+            if (iris == null) return RenderMode.GRID;
+            Object pack = ((Optional<?>) iris.getPack.invoke(null)).orElse(null);
+            if (pack == null || !(boolean) iris.inUse.invoke(iris.api)) return RenderMode.GRID;
+            Object world = iris.getDimension.invoke(null);
+            if (world == null) return RenderMode.GRID;
             if (lastPack.get() == pack && lastDimension == dimension) return result;
-            Object world = getDimension.invoke(null);
             Object programs = pack.getClass().getMethod("getProgramSet", world.getClass()).invoke(pack, world);
-            Class<?> ids = Class.forName("net.irisshaders.iris.shaderpack.loading.ProgramId");
+            Class<?> ids = classes.find("net.irisshaders.iris.shaderpack.loading.ProgramId");
             Object water = ids.getField("Water").get(null);
             Optional<?> program = (Optional<?>) programs.getClass().getMethod("get", ids).invoke(programs, water);
             String source = "";
@@ -57,9 +79,19 @@ final class ShaderProbe {
             lastDimension = dimension;
             result = classify(source);
             return result;
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            classes = null;
+            LoggerFactory.getLogger("double_sided_glass").warn("Missing Iris API. Select a style manually.", e);
+            return RenderMode.GRID;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            available = false;
-            LoggerFactory.getLogger("double_sided_glass").warn("Cannot detect connected glass in Iris. Select a style manually.", e);
+            // A failed invocation can be transient. Reacquire the API and retry on the next probe.
+            iris = null;
+            lastPack.clear();
+            long now = System.nanoTime();
+            if (nextWarning == 0 || now - nextWarning >= 0) {
+                nextWarning = now + TimeUnit.MINUTES.toNanos(1);
+                LoggerFactory.getLogger("double_sided_glass").warn("Cannot inspect Iris right now. Retrying in grid mode.", e);
+            }
             return RenderMode.GRID;
         }
     }

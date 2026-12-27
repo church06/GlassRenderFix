@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.MapCodec;
@@ -17,12 +15,14 @@ import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.DyeColor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Stitch from the selected pack. No Minecraft images are packaged or written to disk. */
 final class GlassSprites implements SpriteSource {
     static final MapCodec<GlassSprites> CODEC = MapCodec.unit(new GlassSprites());
     static final List<Identifier> BLOCKS = blocks();
-    private static final Logger LOG = Logger.getLogger("double_sided_glass");
+    private static final Logger LOG = LoggerFactory.getLogger("double_sided_glass");
 
     private static List<Identifier> blocks() {
         var blocks = new ArrayList<Identifier>();
@@ -72,7 +72,7 @@ final class GlassSprites implements SpriteSource {
                     output.add(name, loader -> build(name, n, pixels, mask, texture));
                 }
             } catch (IOException | IllegalArgumentException e) {
-                LOG.log(Level.WARNING, "Skipping connected glass sprite " + png, e);
+                LOG.warn("Skipping connected glass sprite {}", png, e);
             }
         }
     }

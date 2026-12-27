@@ -11,7 +11,8 @@ public final class Checks {
         testMasks();
         testPreferences();
         testDetection();
-        System.out.println("PASS: 256 neighbor masks, corner/edge and shadow samples, preferences and styles");
+        ProbeChecks.run();
+        System.out.println("PASS: 256 neighbor masks, shadow samples, preferences, UTF-8 BOM, styles and Iris recovery");
     }
 
     private static void testMasks() {
@@ -65,6 +66,14 @@ public final class Checks {
         assert RenderMode.select(restored.toggle(), RenderMode.GRID, false) == RenderMode.CONNECTED_WITH_CORNERS;
         assert RenderMode.select(restored.toggle(), RenderMode.CONNECTED, true) == RenderMode.GRID;
         assert restored.toggle().switchStyle().equals(defaults);
+        Files.writeString(file, "\uFEFFenabled=false\r\nstyle=connected\r\n");
+        assert GlassSettings.read(file).equals(changed);
+        Files.writeString(file, "\uFEFFstyle=connected\nenabled=false");
+        assert GlassSettings.read(file).equals(changed);
+        Files.writeString(file, "");
+        assert GlassSettings.read(file).equals(defaults);
+        Files.writeString(file, "\uFEFF");
+        assert GlassSettings.read(file).equals(defaults);
         Files.writeString(file, "enabled=xxx\nstyle=unknown\n");
         assert GlassSettings.read(file).equals(defaults);
     }
