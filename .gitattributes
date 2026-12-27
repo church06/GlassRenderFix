@@ -1,0 +1,4 @@
+# build.py embeds these files verbatim. Keep checkout and archive bytes identical.
+LICENSE text eol=lf
+*.json text eol=lf
+*.png binary
