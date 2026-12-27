@@ -4,6 +4,8 @@
 
 ![游戏内同一机位的对比，开着 Complementary 光影。左边是原版，右边开启 Glass Render Fix 后，远侧和底面的边框连成整圈外框。](docs/images/glass-ingame-comparison.png)
 
+![装了 Continuity 并启用默认连接纹理时的同机位对比，开着 Complementary 光影。左边只有 Continuity，右边加上 Glass Render Fix 后，远侧也连成整圈外框。](docs/images/glass-continuity-comparison.png)
+
 从屋里往外看，远侧窗框也看得见。用 `\` 开关效果，用 `[` 切换远侧的线条样式。支持普通玻璃、16 色染色玻璃和遮光玻璃，共 18 种原版整块玻璃。玻璃板、模组玻璃、物品栏图标、方块属性和服务器存档保持原样。
 
 ## 安装

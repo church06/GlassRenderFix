@@ -68,3 +68,7 @@
 ![游戏内同一机位的对比，开着 Complementary 光影。左侧为原版，右侧开启 Glass Render Fix。](images/glass-ingame-comparison.png)
 
 [游戏内对比图](images/glass-ingame-comparison.png)（1920 × 940）用同一机位的两张实机截图拼成，开着 Complementary 光影，可作为条目的第二张配图。
+
+![装了 Continuity 时的同机位对比。左侧只有 Continuity，右侧加上 Glass Render Fix。](images/glass-continuity-comparison.png)
+
+[Continuity 联动对比图](images/glass-continuity-comparison.png)（1920 × 940）：装了 Continuity 并启用它自带的默认连接纹理，开着 Complementary 光影。远侧反面由 Continuity 负责连接，和近处一面的效果一致。
